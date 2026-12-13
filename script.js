@@ -1,6 +1,6 @@
 // Animated role text
 const roleElement = document.getElementById("typed-role");
-const roles = ["BSIT Student", "Aspiring Web Developer", "Creative Learner"];
+const roles = ["2nd Year BSIT Student", "Aspiring Web Developer", "Love Sketching/Drawing"];
 let roleIndex = 0;
 let letterIndex = roles[0].length;
 let deleting = false;
