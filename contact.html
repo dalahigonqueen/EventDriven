@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact and location map of Queen Marie Dalahigon">
+  <title>Contact | Queen Marie Dalahigon</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+</head>
+
+<body>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="site-header">
+
+    <a class="logo" href="index.html">
+      QueenMarie<span>Dev</span><i>›</i>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="project.html">Projects</a>
+      <a class="nav-link active" href="contact.html">Contact</a>
+    </nav>
+
+  </header>
+
+  <main>
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section section-wrap">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">
+            <span class="status-dot"></span>
+            FIND MY LOCATION
+          </p>
+
+          <h2>My <span>Location.</span></h2>
+        </div>
+
+        <p class="section-note">
+          Explore important places around Manolo Fortich, Bukidnon.
+        </p>
+      </div>
+
+      <div class="contact-info">
+        <h3>Explore the Map</h3>
+        <p>
+          Here are some of the places I visit and important establishments
+          around Manolo Fortich, Bukidnon.
+        </p>
+      </div>
+
+      <!-- MAP -->
+      <div id="map"></div>
+
+      <!-- LOCATION LIST -->
+      <div class="location-list">
+        <h3>Mapped Locations</h3>
+
+        <div id="location-items" class="location-items">
+          <p>Loading locations...</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+
+    <a class="logo" href="index.html">
+      QueenMarie<span>Dev</span><i>›</i>
+    </a>
+
+    <p>
+      Designed &amp; built by Queen Marie Dalahigon ©
+      <span id="year"></span>
+    </p>
+
+  </footer>
+
+  <!-- Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="script.js"></script>
+
+  <!-- MAP SCRIPT -->
+  <script>
+    // Center of Manolo Fortich, Bukidnon
+    const map = L.map('map').setView([8.3680, 124.8664], 15);
+
+    // OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    // LOCATION DATA
+    const locations = [
+      {
+        name: "My Home",
+        address: "Barangay Poblacion Sumilao",
+        lat: 8.287090,
+        lng: 124.947204
+      },
+      {
+        name: "Northern Bukidnon State College (NBSC)",
+        address: "Kihare, Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.360047,
+        lng: 124.868120
+      },
+      {
+        name: "Jollibee Manolo Fortich",
+        address: "Sayre Highway, Manolo Fortich, Bukidnon",
+        lat: 8.367408,
+        lng: 124.865327
+      },
+      {
+        name: "Immaculate Conception Church",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.368405,
+        lng: 124.865829
+      },
+      {
+        name: "Manolo Fortich Police Station",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.369519,
+        lng: 124.868063
+      },
+      {
+        name: "Manolo Fortich Fire Station",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.36935,
+        lng: 124.86795
+      },
+      {
+        name: "Manolo Fortich Municipal Hall",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.371827,
+        lng: 124.856434
+      },
+      {
+        name: "Manolo Fortich Public Market",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.365972,
+        lng: 124.865272
+      },
+      {
+        name: "Manolo Fortich Gymnasium",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.368500,
+        lng: 124.866624
+      },
+      {
+        name: "Manolo Fortich Central Station",
+        address: "Tankulan, Manolo Fortich, Bukidnon",
+        lat: 8.366341,
+        lng: 124.864961
+      }
+    ];
+
+    const locationItems = document.getElementById("location-items");
+
+    // Add markers and location information
+    async function loadLocations() {
+
+      for (let i = 0; i < locations.length; i++) {
+
+        const place = locations[i];
+        let lat = place.lat;
+        let lng = place.lng;
+
+        // Search OpenStreetMap for locations without coordinates
+        if (lat === undefined || lng === undefined) {
+
+          try {
+            const query = encodeURIComponent(
+              place.name + ", " + place.address
+            );
+
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${query}`
+            );
+
+            const results = await response.json();
+
+            if (results.length > 0) {
+              lat = parseFloat(results[0].lat);
+              lng = parseFloat(results[0].lon);
+            }
+
+          } catch (error) {
+            console.error("Could not find:", place.name, error);
+          }
+
+          // Respect the public geocoding service's usage limit
+          await new Promise(resolve => setTimeout(resolve, 1100));
+        }
+
+        if (lat !== undefined && lng !== undefined) {
+
+          const marker = L.marker([lat, lng]).addTo(map);
+
+          marker.bindPopup(`
+            <strong>${place.name}</strong><br>
+            ${place.address}
+          `);
+
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "location-item";
+          item.textContent = `${i + 1}. ${place.name}`;
+
+          item.addEventListener("click", () => {
+            map.setView([lat, lng], 17);
+            marker.openPopup();
+          });
+
+          locationItems.appendChild(item);
+
+        } else {
+          console.warn("Location not found:", place.name);
+        }
+      }
+    }
+
+    loadLocations();
+  </script>
+
+</body>
+</html>
